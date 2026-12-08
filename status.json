@@ -1,5 +1,5 @@
 {
-  "override": { "active": false, "status": "in", "message": "", "backBy": "", "until": "" },
+  "override": { "active": true, "status": "meeting", "message": "", "backBy": "", "until": "" },
   "schedule": {
     "date": "2026-12-08",
     "tz": "America/New_York",
@@ -9,5 +9,5 @@
   },
   "settings": { "showClock": false },
   "photos": [],
-  "updatedAt": 0
+  "updatedAt": 1796761500000
 }
