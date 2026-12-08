@@ -131,9 +131,11 @@
       if (ok) return { status:(STATUSES[ov.status]?ov.status:"in"), message:ov.message||"", backBy:ov.backBy||"" };
     }
     var sch=data.schedule||{};
-    if (sch.date===todayStr() && sch.segments && sch.segments.length){
-      for (var i=0;i<sch.segments.length;i++){
-        var sg=sch.segments[i];
+    var days=sch.days||{};
+    var segs=days[todayStr()];
+    if (segs && segs.length){
+      for (var i=0;i<segs.length;i++){
+        var sg=segs[i];
         if (m>=hmToMin(sg.start) && m<hmToMin(sg.end)){
           return { status:(STATUSES[sg.status]?sg.status:"in"), message:sg.message||"", backBy:sg.backBy||"" };
         }

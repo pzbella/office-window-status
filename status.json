@@ -1,13 +1,28 @@
 {
   "override": { "active": false, "status": "in", "message": "", "backBy": "", "until": "" },
-  "schedule": {
-    "date": "2026-12-08",
-    "tz": "America/New_York",
-    "segments": [
-      { "start": "14:00", "end": "15:00", "status": "meeting", "backBy": "15:00" }
-    ]
-  },
   "settings": { "showClock": false },
   "photos": [],
-  "updatedAt": 1796762500000
+  "schedule": {
+    "tz": "America/New_York",
+    "builtThrough": "2026-12-14",
+    "days": {
+      "2026-12-08": [
+        { "start": "14:00", "end": "15:00", "status": "meeting", "backBy": "15:00" }
+      ],
+      "2026-12-09": [
+        { "start": "10:00", "end": "11:30", "status": "meeting", "backBy": "11:30" },
+        { "start": "14:15", "end": "17:00", "status": "wfh" }
+      ],
+      "2026-12-10": [
+        { "start": "08:45", "end": "09:10", "status": "meeting", "backBy": "09:10" },
+        { "start": "09:30", "end": "10:00", "status": "meeting", "backBy": "10:00" },
+        { "start": "10:00", "end": "14:00", "status": "shoot", "backBy": "14:00" }
+      ],
+      "2026-12-11": [],
+      "2026-12-12": [],
+      "2026-12-13": [],
+      "2026-12-14": []
+    }
+  },
+  "updatedAt": 1796763000000
 }
