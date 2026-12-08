@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Status">
+<meta name="color-scheme" content="light dark">
+<title>Office Status</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#F3EFE6; --cream-2:#ECE7DA; --ink:#16150F; --ink-2:#211F18;
+    --muted:#CFCABC;
+    --slate:#7E8C93; --cobalt:#2F4BD6; --coral:#E0704F; --sage:#8F9A73;
+    --grad:linear-gradient(90deg,#7E8C93,#8F9A73 26%,#2F4BD6 56%,#E0704F 92%);
+    --c-in:#8F9A73; --c-meeting:#E0704F; --c-shoot:#2F4BD6; --c-studio:#5E6D74;
+    --c-out:#16150F; --c-available:#2F7E8E; --c-lunch:#C98A3C;
+  }
+  *{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none; }
+  html,body{ height:100%; width:100%; font-family:'Inter',system-ui,-apple-system,sans-serif; overflow:hidden; background:var(--ink); -webkit-text-size-adjust:100%; }
+
+  #stage{
+    position:fixed; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+    padding:max(28px,env(safe-area-inset-top)) 30px max(28px,env(safe-area-inset-bottom));
+    color:var(--cream); transition:background 700ms ease,color 400ms ease; overflow:hidden; --field:var(--c-in);
+    background:radial-gradient(130% 100% at 50% -10%,rgba(255,255,255,.10),rgba(0,0,0,0) 46%),linear-gradient(180deg,rgba(0,0,0,.06),rgba(0,0,0,.30)),var(--field);
+  }
+  body.in #stage{ --field:var(--c-in); }
+  body.meeting #stage{ --field:var(--c-meeting); }
+  body.shoot #stage{ --field:var(--c-shoot); }
+  body.studio #stage{ --field:var(--c-studio); }
+  body.available #stage{ --field:var(--c-available); }
+  body.lunch #stage{ --field:var(--c-lunch); }
+  body.out #stage{ --field:var(--c-out); }
+  body.gohome #stage{ --field:var(--c-out); }
+  body.wfh #stage{ background:radial-gradient(130% 100% at 50% -10%,#FBF8F1,#ECE7DA 68%,#E2DCCD); color:var(--ink); }
+  body.wfh .eyebrow,body.wfh .sub,body.wfh #clock{ color:var(--ink); }
+  body.wfh .headline{ color:var(--ink); text-shadow:none; }
+  body.wfh .backby{ background:rgba(22,21,15,.07); border-color:rgba(22,21,15,.22); }
+
+  #slides{ position:absolute; inset:0; z-index:0; }
+  #slides .slide{ position:absolute; inset:0; background-size:cover; background-position:center; opacity:0; transition:opacity 1400ms ease; }
+  #slides .slide.on{ opacity:1; }
+  #scrim{ position:absolute; inset:0; z-index:1; background:linear-gradient(180deg,rgba(10,9,6,.28),rgba(10,9,6,.66)); opacity:0; transition:opacity 600ms ease; }
+  body.has-photos.in #scrim{ opacity:1; }
+
+  #content{ position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; gap:3vh; max-width:94%; }
+  .eyebrow{ font-size:clamp(13px,3vw,24px); letter-spacing:.26em; text-transform:uppercase; font-weight:700; color:var(--cream); opacity:.82; }
+  .accentbar{ width:clamp(84px,22vw,150px); height:5px; border-radius:3px; background:var(--grad); box-shadow:0 1px 10px rgba(0,0,0,.25); }
+  .headline{ font-family:'Fraunces',Georgia,serif; font-weight:560; font-size:clamp(46px,13vw,168px); line-height:.98; letter-spacing:-.012em; text-shadow:0 2px 26px rgba(0,0,0,.30); }
+  .sub{ font-size:clamp(18px,4.4vw,42px); font-weight:500; opacity:.95; line-height:1.18; text-shadow:0 1px 12px rgba(0,0,0,.25); }
+  .backby{ margin-top:.6vh; font-size:clamp(16px,3.4vw,32px); font-weight:700; padding:.5em 1.1em; border-radius:999px; background:rgba(243,239,230,.16); border:1px solid rgba(243,239,230,.34); display:none; letter-spacing:.01em; }
+  body.show-backby .backby{ display:inline-block; }
+
+  #clock{ position:absolute; z-index:2; top:max(22px,env(safe-area-inset-top)); left:0; right:0; text-align:center; font-size:clamp(15px,3.2vw,28px); font-weight:600; letter-spacing:.04em; color:var(--cream); opacity:.72; display:none; }
+  body.show-clock #clock{ display:block; }
+
+  /* tiny connection dot, bottom-right, for setup sanity */
+  #dot{ position:absolute; z-index:3; bottom:10px; right:12px; width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.0); transition:background .3s; }
+  body.stale #dot{ background:rgba(224,112,79,.9); }
+</style>
+</head>
+<body class="in">
+  <div id="stage">
+    <div id="slides"></div>
+    <div id="scrim"></div>
+    <div id="clock"></div>
+    <div id="content">
+      <div class="eyebrow" id="eyebrow">Patrick's Office</div>
+      <div class="accentbar"></div>
+      <div class="headline" id="headline">Come on in</div>
+      <div class="sub" id="sub">Door's open</div>
+      <div class="backby" id="backby"></div>
+    </div>
+    <div id="dot"></div>
+  </div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STATUSES = {
+    in:        { cls:"in",        eyebrow:"Patrick's Office",   headline:"Come on in",        sub:"Door's open",            backby:false },
+    meeting:   { cls:"meeting",   eyebrow:"Do not disturb",     headline:"In a meeting",      sub:"Catch me after",         backby:true  },
+    shoot:     { cls:"shoot",     eyebrow:"Out of office",      headline:"On a shoot",        sub:"Out capturing today",    backby:true  },
+    studio:    { cls:"studio",    eyebrow:"Find me at",         headline:"The studio",        sub:"Working there today",    backby:true  },
+    wfh:       { cls:"wfh",       eyebrow:"Available remotely", headline:"WFH",               sub:"Working from home",      backby:false },
+    available: { cls:"available", eyebrow:"Available",          headline:"Out & about",       sub:"Reach me by call or Teams", backby:true },
+    lunch:     { cls:"lunch",     eyebrow:"Back by 1:00",       headline:"Probably at lunch", sub:"Check the CRTV tables",   backby:false },
+    gohome:    { cls:"gohome",    eyebrow:"We're closed",       headline:"Go home!",          sub:"See you tomorrow",       backby:false },
+    out:       { cls:"out",       eyebrow:"Out of office",      headline:"Out",               sub:"Back soon",              backby:true  }
+  };
+  var ALL = ["in","meeting","shoot","studio","wfh","available","lunch","gohome","out"];
+  var LKEY = "winstatus.static.v1";
+  var OPEN=8*60+30, CLOSE=17*60, LUNCH_A=12*60, LUNCH_B=13*60;
+
+  var data = { override:{active:false,status:"in",message:"",backBy:"",until:""}, schedule:{date:"",segments:[]}, settings:{showClock:false}, photos:[] };
+
+  var body=document.body;
+  var elHead=document.getElementById("headline"), elEye=document.getElementById("eyebrow"),
+      elSub=document.getElementById("sub"), elBack=document.getElementById("backby"),
+      elSlides=document.getElementById("slides");
+
+  function loadCache(){ try{ var r=localStorage.getItem(LKEY); if(r){ var o=JSON.parse(r); if(o&&o.override) data=o; } }catch(e){} }
+  function saveCache(){ try{ localStorage.setItem(LKEY, JSON.stringify(data)); }catch(e){} }
+
+  function pad(n){ return n<10?"0"+n:""+n; }
+  function nowMin(){ var n=new Date(); return n.getHours()*60+n.getMinutes(); }
+  function todayStr(){ var n=new Date(); return n.getFullYear()+"-"+pad(n.getMonth()+1)+"-"+pad(n.getDate()); }
+  function isWeekend(){ var d=new Date().getDay(); return d===0||d===6; }
+  function hmToMin(s){ if(!s) return -1; var p=String(s).split(":"); return parseInt(p[0],10)*60+parseInt(p[1],10); }
+  function fmt12(s){ if(!s) return ""; var p=String(s).split(":"); if(p.length<2)return s; var h=parseInt(p[0],10),m=p[1],ap=h>=12?"PM":"AM",h12=h%12; if(h12===0)h12=12; return h12+":"+m+" "+ap; }
+
+  function baseState(){
+    if (isWeekend()) return "gohome";
+    var m=nowMin();
+    if (m < OPEN) return "out";
+    if (m >= CLOSE) return "gohome";
+    if (m >= LUNCH_A && m < LUNCH_B) return "lunch";
+    return "in";
+  }
+
+  function effective(){
+    var m=nowMin(), ov=data.override||{};
+    if (ov.active){
+      var ok = !ov.until || m < hmToMin(ov.until);
+      if (ok) return { status:(STATUSES[ov.status]?ov.status:"in"), message:ov.message||"", backBy:ov.backBy||"" };
+    }
+    var sch=data.schedule||{};
+    if (sch.date===todayStr() && sch.segments && sch.segments.length){
+      for (var i=0;i<sch.segments.length;i++){
+        var sg=sch.segments[i];
+        if (m>=hmToMin(sg.start) && m<hmToMin(sg.end)){
+          return { status:(STATUSES[sg.status]?sg.status:"in"), message:sg.message||"", backBy:sg.backBy||"" };
+        }
+      }
+    }
+    return { status:baseState(), message:"", backBy:"" };
+  }
+
+  var curStatus="in";
+  function render(){
+    var eff=effective();
+    var s=STATUSES[eff.status]||STATUSES.in;
+    curStatus=eff.status;
+    ALL.forEach(function(k){ body.classList.remove(STATUSES[k].cls); });
+    body.classList.add(s.cls);
+    elEye.textContent=s.eyebrow;
+    elHead.textContent=s.headline;
+    elSub.textContent=(eff.message&&eff.message.length)?eff.message:s.sub;
+    body.classList.toggle("show-clock", !!(data.settings&&data.settings.showClock));
+    var photos=data.photos||[];
+    body.classList.toggle("has-photos", photos.length>0);
+    if (eff.backBy){ elBack.textContent="Back by "+fmt12(eff.backBy); body.classList.add("show-backby"); }
+    else { body.classList.remove("show-backby"); }
+    buildSlides();
+  }
+
+  var slideTimer=null, slideIdx=0, lastSig="";
+  function buildSlides(){
+    var photos=data.photos||[];
+    var sig=(curStatus==="in"? photos.join(",") : "");
+    if (sig===lastSig) return; lastSig=sig;
+    elSlides.innerHTML=""; if(slideTimer){ clearInterval(slideTimer); slideTimer=null; }
+    if (curStatus!=="in" || photos.length===0) return;
+    photos.forEach(function(url,i){ var d=document.createElement("div"); d.className="slide"+(i===0?" on":""); d.style.backgroundImage="url('"+url+"')"; elSlides.appendChild(d); });
+    slideIdx=0;
+    if (photos.length>1){ slideTimer=setInterval(function(){ var sl=elSlides.children; if(!sl.length)return; sl[slideIdx].classList.remove("on"); slideIdx=(slideIdx+1)%sl.length; sl[slideIdx].classList.add("on"); },7000); }
+  }
+
+  var elClock=document.getElementById("clock");
+  function tick(){ var n=new Date(),h=n.getHours(),m=n.getMinutes(),ap=h>=12?"PM":"AM",h12=h%12; if(h12===0)h12=12; elClock.textContent=h12+":"+pad(m)+" "+ap; }
+
+  // ---- data fetch ----
+  var lastOk=0;
+  function fetchStatus(){
+    var url="status.json?t="+Date.now();
+    try{
+      var xhr=new XMLHttpRequest();
+      xhr.open("GET", url, true);
+      xhr.timeout=12000;
+      xhr.onreadystatechange=function(){
+        if(xhr.readyState===4){
+          if(xhr.status>=200 && xhr.status<300){
+            try{ var o=JSON.parse(xhr.responseText); if(o&&typeof o==="object"){
+              data.override=o.override||data.override;
+              data.schedule=o.schedule||data.schedule;
+              data.settings=o.settings||data.settings;
+              data.photos=o.photos||[];
+              lastOk=Date.now(); saveCache();
+            } }catch(e){}
+          }
+          render();
+        }
+      };
+      xhr.send();
+    }catch(e){ render(); }
+  }
+
+  function markStale(){ body.classList.toggle("stale", lastOk>0 && (Date.now()-lastOk)>20*60*1000); }
+
+  loadCache(); render(); tick();
+  fetchStatus();
+  setInterval(fetchStatus, 60000);          // re-pull data every minute
+  setInterval(function(){ tick(); render(); markStale(); }, 15000); // re-evaluate clock/segment
+
+})();
+</script>
+</body>
+</html>
