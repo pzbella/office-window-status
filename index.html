@@ -126,7 +126,7 @@
 
   function effective(){
     var m=nowMin(), ov=data.override||{};
-    if (ov.active){
+    if (ov.active && (!ov.date || ov.date===todayStr())){
       var ok = !ov.until || m < hmToMin(ov.until);
       if (ok) return { status:(STATUSES[ov.status]?ov.status:"in"), message:ov.message||"", backBy:ov.backBy||"" };
     }
