@@ -52,11 +52,11 @@
   body.has-photos.in #scrim{ opacity:1; }
 
   #content{ position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; gap:3vh; max-width:98%; }
-  .eyebrow{ font-size:clamp(26px,6.5vw,88px); letter-spacing:.2em; text-transform:uppercase; font-weight:700; color:var(--cream); opacity:.85; }
-  .accentbar{ width:clamp(170px,36vw,440px); height:10px; border-radius:6px; background:var(--grad); box-shadow:0 1px 12px rgba(0,0,0,.28); }
-  .headline{ font-family:'Fraunces',Georgia,serif; font-weight:560; font-size:clamp(110px,33vw,620px); line-height:.9; letter-spacing:-.018em; text-shadow:0 2px 30px rgba(0,0,0,.32); overflow-wrap:break-word; hyphens:auto; }
-  .sub{ font-size:clamp(40px,11vw,150px); font-weight:500; opacity:.96; line-height:1.1; text-shadow:0 1px 14px rgba(0,0,0,.28); }
-  .backby{ margin-top:1vh; font-size:clamp(36px,8vw,108px); font-weight:700; padding:.4em 1.05em; border-radius:999px; background:rgba(243,239,230,.16); border:1px solid rgba(243,239,230,.34); display:none; letter-spacing:.01em; }
+  .eyebrow{ font-size:clamp(20px,5vw,60px); letter-spacing:.22em; text-transform:uppercase; font-weight:700; color:var(--cream); opacity:.85; }
+  .accentbar{ width:clamp(140px,28vw,340px); height:8px; border-radius:5px; background:var(--grad); box-shadow:0 1px 12px rgba(0,0,0,.28); }
+  .headline{ font-family:'Fraunces',Georgia,serif; font-weight:560; font-size:clamp(84px,24vw,440px); line-height:.92; letter-spacing:-.016em; text-shadow:0 2px 30px rgba(0,0,0,.32); overflow-wrap:break-word; hyphens:auto; }
+  .sub{ font-size:clamp(30px,8vw,108px); font-weight:500; opacity:.96; line-height:1.12; text-shadow:0 1px 14px rgba(0,0,0,.28); }
+  .backby{ margin-top:1vh; font-size:clamp(28px,6vw,82px); font-weight:700; padding:.42em 1.05em; border-radius:999px; background:rgba(243,239,230,.16); border:1px solid rgba(243,239,230,.34); display:none; letter-spacing:.01em; }
   body.show-backby .backby{ display:inline-block; }
 
   #clock{ position:absolute; z-index:2; top:max(22px,env(safe-area-inset-top)); left:0; right:0; text-align:center; font-size:clamp(15px,3.2vw,28px); font-weight:600; letter-spacing:.04em; color:var(--cream); opacity:.72; display:none; }
@@ -86,7 +86,7 @@
 (function(){
   "use strict";
 
-  var PAGE_VER = "2026-12-10a";
+  var PAGE_VER = "2026-12-10b";
 
   var STATUSES = {
     in:        { cls:"in",        eyebrow:"Patrick's Office",   headline:"Come on in",        sub:"Door's open",            backby:false },
