@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Status">
 <meta name="color-scheme" content="light dark">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>Office Status</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -82,6 +85,8 @@
 <script>
 (function(){
   "use strict";
+
+  var PAGE_VER = "2026-12-10a";
 
   var STATUSES = {
     in:        { cls:"in",        eyebrow:"Patrick's Office",   headline:"Come on in",        sub:"Door's open",            backby:false },
@@ -185,10 +190,12 @@
       var xhr=new XMLHttpRequest();
       xhr.open("GET", url, true);
       xhr.timeout=12000;
+      try{ xhr.setRequestHeader("Cache-Control","no-cache"); xhr.setRequestHeader("Pragma","no-cache"); }catch(e){}
       xhr.onreadystatechange=function(){
         if(xhr.readyState===4){
           if(xhr.status>=200 && xhr.status<300){
             try{ var o=JSON.parse(xhr.responseText); if(o&&typeof o==="object"){
+              if(o.ver && o.ver!==PAGE_VER){ location.reload(); return; }
               data.override=o.override||data.override;
               data.schedule=o.schedule||data.schedule;
               data.settings=o.settings||data.settings;
@@ -209,6 +216,12 @@
   fetchStatus();
   setInterval(fetchStatus, 60000);          // re-pull data every minute
   setInterval(function(){ tick(); render(); markStale(); }, 15000); // re-evaluate clock/segment
+
+  // when the iPad wakes or the app is reopened, refresh immediately
+  function onWake(){ tick(); render(); fetchStatus(); }
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) onWake(); });
+  window.addEventListener("focus", onWake);
+  window.addEventListener("pageshow", onWake);
 
 })();
 </script>
