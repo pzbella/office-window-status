@@ -15,8 +15,8 @@
       ],
       "2026-12-10": [
         { "start": "08:45", "end": "09:10", "status": "meeting", "backBy": "09:10" },
-        { "start": "09:30", "end": "10:00", "status": "meeting", "backBy": "10:00" },
-        { "start": "10:00", "end": "14:00", "status": "shoot", "backBy": "14:00" }
+        { "start": "10:00", "end": "14:00", "status": "shoot", "backBy": "14:00" },
+        { "start": "14:30", "end": "15:00", "status": "meeting", "backBy": "15:00" }
       ],
       "2026-12-11": [],
       "2026-12-12": [],
