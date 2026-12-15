@@ -21,7 +21,7 @@
     --slate:#7E8C93; --cobalt:#2F4BD6; --coral:#E0704F; --sage:#8F9A73;
     --grad:linear-gradient(90deg,#7E8C93,#8F9A73 26%,#2F4BD6 56%,#E0704F 92%);
     --c-in:#8F9A73; --c-meeting:#E0704F; --c-shoot:#2F4BD6; --c-studio:#5E6D74;
-    --c-out:#16150F; --c-available:#2F7E8E; --c-lunch:#C98A3C;
+    --c-out:#16150F; --c-available:#2F7E8E; --c-lunch:#C98A3C; --c-lockin:#574A8C;
   }
   *{ margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; -webkit-user-select:none; user-select:none; }
   html,body{ height:100%; width:100%; font-family:'Inter',system-ui,-apple-system,sans-serif; overflow:hidden; background:var(--ink); -webkit-text-size-adjust:100%; }
@@ -37,6 +37,7 @@
   body.shoot #stage{ --field:var(--c-shoot); }
   body.studio #stage{ --field:var(--c-studio); }
   body.available #stage{ --field:var(--c-available); }
+  body.lockin #stage{ --field:var(--c-lockin); }
   body.lunch #stage{ --field:var(--c-lunch); }
   body.out #stage{ --field:var(--c-out); }
   body.gohome #stage{ --field:var(--c-out); }
@@ -86,7 +87,7 @@
 (function(){
   "use strict";
 
-  var PAGE_VER = "2026-12-11a";
+  var PAGE_VER = "2026-12-15a";
 
   var STATUSES = {
     in:        { cls:"in",        eyebrow:"Patrick's Office",   headline:"Come on in",        sub:"Door's open",            backby:false },
@@ -95,11 +96,12 @@
     studio:    { cls:"studio",    eyebrow:"Find me at",         headline:"The studio",        sub:"Working there today",    backby:true  },
     wfh:       { cls:"wfh",       eyebrow:"Available remotely", headline:"WFH",               sub:"Working from home",      backby:false },
     available: { cls:"available", eyebrow:"Available",          headline:"Out & about",       sub:"Reach me by call or Teams", backby:true },
+    lockin:    { cls:"lockin",    eyebrow:"Heads down",         headline:"Locking in",        sub:"Reach out via Teams",    backby:false },
     lunch:     { cls:"lunch",     eyebrow:"Back by 1:00",       headline:"Probably at lunch", sub:"Check the CRTV tables",   backby:false },
     gohome:    { cls:"gohome",    eyebrow:"We're closed",       headline:"Go home!",          sub:"See you tomorrow",       backby:false },
     out:       { cls:"out",       eyebrow:"Out of office",      headline:"Out",               sub:"Back soon",              backby:true  }
   };
-  var ALL = ["in","meeting","shoot","studio","wfh","available","lunch","gohome","out"];
+  var ALL = ["in","meeting","shoot","studio","wfh","available","lockin","lunch","gohome","out"];
   var LKEY = "winstatus.static.v1";
   var OPEN=8*60+30, CLOSE=17*60, LUNCH_A=12*60, LUNCH_B=13*60;
 
