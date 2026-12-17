@@ -1,5 +1,5 @@
 {
-  "override": { "active": false, "status": "in", "message": "", "backBy": "", "until": "", "date": "" },
+  "override": { "active": true, "status": "meeting", "message": "", "backBy": "16:30", "until": "16:30", "date": "2026-12-17" },
   "settings": { "showClock": false },
   "photos": [],
   "schedule": {
